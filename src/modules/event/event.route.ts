@@ -10,7 +10,7 @@ eventRoutes.post("/", authenticate, authorize("organizer"),validateRequest({body
 eventRoutes.get("/", validateRequest({query: searchEventQuerySchema}), eventController.getAllEvents)
 eventRoutes.get("/:id",validateRequest({params: eventIdParamSchema}), eventController.getEventById)
 eventRoutes.patch("/:id", authenticate, authorize("organizer"), validateRequest({ params: eventIdParamSchema, body: updateEventSchema }), eventController.updateEvent)
-eventRoutes.delete("/:id", authenticate, validateRequest({params: eventIdParamSchema}), eventController.deleteEvent)
+eventRoutes.delete("/:id", authenticate, authorize("organizer"), validateRequest({params: eventIdParamSchema}), eventController.deleteEvent)
 
 
 

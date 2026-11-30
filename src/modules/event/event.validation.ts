@@ -1,24 +1,16 @@
 import z from "zod";
 
 export const createEventSchema = z.object({
-    title: z.string().max(200,  "Title is required"),
-    description: z.string().max(500, "Description is required"),
-    category: z.string().max(100, "Category is required"),
+    title: z.string().trim().min(1, "Title is required").max(200, "Title must be at most 200 characters"),
+    description: z.string().trim().min(1, "Description is required").max(500, "Description must be at most 500 characters"),
+    category: z.string().trim().min(1, "Category is required").max(100, "Category must be at most 100 characters"),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format"),
-    location: z.string().max(200, "Location is required"),
-    total_seats: z.number().min(0, "Total seats must be a positive number"),
+    location: z.string().trim().min(1, "Location is required").max(200, "Location must be at most 200 characters"),
+    total_seats: z.number().int("Total seats must be an integer").min(1, "Total seats must be at least 1"),
     price: z.number().min(0, "Price must be a positive number")
 });
 
-export const updateEventSchema = z.object({
-    title: z.string().max(200,  "Title is required").optional(),
-    description: z.string().max(500, "Description is required").optional(),
-    category: z.string().max(100, "Category is required").optional(),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format").optional(),
-    location: z.string().max(200, "Location is required").optional(),
-    total_seats: z.number().min(0, "Total seats must be a positive number").optional(),
-    price: z.number().min(0, "Price must be a positive number").optional()
-});
+export const updateEventSchema = createEventSchema.partial();
 
 export const eventIdParamSchema = z.object({
     id: z.coerce.number().int("Must be an integer").positive("Must be a positive number"),

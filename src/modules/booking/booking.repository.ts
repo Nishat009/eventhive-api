@@ -96,6 +96,10 @@ const cancelBooking = async (id:number): Promise<IBooking | null> =>{
         await client.query('ROLLBACK');
         return null
     }
+    await client.query(
+        `UPDATE events SET available_seats = available_seats + $1, updated_at = NOW() WHERE id = $2`,
+        [booking.tickets_booked, booking.event_id],
+    );
     await client.query("COMMIT");
     return booking;
 }

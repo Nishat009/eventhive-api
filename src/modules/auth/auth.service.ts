@@ -9,7 +9,7 @@ const signup = async (payload: SignupPayload): Promise<SafeUser> => {
     const role = payload.role ?? "attendee";
     const existingUser = await authRepository.findUserByEmail(email);
     if (existingUser) {
-        throw new AppError(409, "email already exists");
+        throw new AppError(409, "Email already registered");
     }
     const hashedPassword = await bcrypt.hash(password, 10);
     return await authRepository.createUser({ name, email, password: hashedPassword, role });

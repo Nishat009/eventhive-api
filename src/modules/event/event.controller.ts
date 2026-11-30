@@ -16,7 +16,7 @@ const getAllEvents = async (req:Request, res: Response):Promise<void>=>{
    const data = await eventService.getAllEvents(search);
    sendResponse (res,{
      statusCode:200,
-        message: "Event retrived successfully",
+        message: "Events retrieved successfully",
         data,
    })
 }
@@ -24,7 +24,7 @@ const getEventById = async (req:Request, res: Response):Promise<void>=>{
     const data = await eventService.getEventById(Number (req.params.id));
    sendResponse (res,{
      statusCode:200,
-        message: "Event retrived successfully",
+        message: "Event retrieved successfully",
         data,
    })
 }
@@ -38,11 +38,11 @@ const updateEvent = async (req:Request, res: Response):Promise<void>=>{
    })
 }
 const deleteEvent = async (req:Request, res: Response):Promise<void>=>{
-    const data = await eventService.deleteEvent(Number (req.params.id), req.user!);
+    await eventService.deleteEvent(Number (req.params.id), req.user!);
    sendResponse (res,{
      statusCode:200,
         message: "Event deleted successfully",
-        data,
+        data: null,
    })
 }
 

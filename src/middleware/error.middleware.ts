@@ -49,6 +49,7 @@ export const globalErrorHandler: ErrorRequestHandler = (err, _req, res, _next): 
                 success: false,
                 message: "Invalid JSON payload",
             });
+            return
     }
     // console.error(err)
 

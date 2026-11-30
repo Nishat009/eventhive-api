@@ -14,7 +14,7 @@ const login = async (req: Request, res: Response): Promise<void> => {
     const data = await authService.login(req.body);
     sendResponse(res, {
         statusCode: 200,
-        message: "User logged in successfully",
+        message: "Login successful",
         data,
     });
 }

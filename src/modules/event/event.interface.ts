@@ -2,6 +2,7 @@ export interface IEvent {
     id: number;
     title: string;
     description: string;
+    category: string;
     date: Date;
     location: string;
     total_seats: number;
@@ -13,7 +14,7 @@ export interface IEvent {
 }
 
 export interface IEventWithOrganizer{
-    id: string;
+    id: number;
     title: string;
     description: string;
     category: string;
@@ -21,7 +22,7 @@ export interface IEventWithOrganizer{
     location: string;
     total_seats: number;
     available_seats: number;
-    price: number;
+    price: string;
     organizer:{
         id: number;
         name: string;
