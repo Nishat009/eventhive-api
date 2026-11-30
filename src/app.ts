@@ -1,10 +1,11 @@
 
 import express, { type Application, type Request, type Response } from "express";
 import cors from "cors";
-// import { globalErrorHandler, notFoundHandler } from "./middleware/error.middleware";
-// import { authRoutes } from "./modules/auth/auth.route";
-// import { eventRoutes } from "./modules/event/event.route";
-// import { bookingRoutes } from "./modules/booking/booking.route";
+import { authRoutes } from "./modules/auth/auth.route";
+import { eventRoutes } from "./modules/event/event.route";
+import { bookingRoutes } from "./modules/booking/booking.route";
+import { globalErrorHandler, notFoundHandler } from "./middleware/error.middleware";
+
 
 const app: Application = express();
 
@@ -19,10 +20,11 @@ app.get("/", (_req: Request, res: Response) => {
   });
 });
 
-// app.use("/api/v1/auth", authRoutes);
-// app.use("/api/v1/events", eventRoutes);
-// app.use("/api/v1/bookings", bookingRoutes);
-
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/events", eventRoutes);
+app.use("/api/v1/bookings", bookingRoutes);
+app.use(notFoundHandler)
+app.use(globalErrorHandler)
 // app.use(notFoundHandler);
 // app.use(globalErrorHandler);
 
