@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { UserRole } from "../modules/auth/auth.interface";
-import { AppError } from "../utils/appError";
+import { AppError } from "../utils/AppError";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
 const iUserRole =(value: unknown): value is UserRole => 
@@ -20,7 +20,7 @@ export const authenticate: RequestHandler = (req, _res, next) => {
     } catch (error) {
         throw new AppError(401, "Invalid token");
     }
-    if(typeof decode !== "object" || decode === null || !("id" in decode) || !("role" in decode) || typeof decode.id !== "string" || !iUserRole(decode.role)) {
+    if(typeof decode !== "object" || decode === null || !("id" in decode) || !("role" in decode) || typeof decode.id !== "number" || !iUserRole(decode.role)) {
         throw new AppError(401, "Invalid token payload");
     }
     req.user = { id: decode.id, role: decode.role };

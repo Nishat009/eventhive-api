@@ -1,10 +1,10 @@
-import { AppError } from "../../utils/appError";
+import { AppError } from "../../utils/AppError";
 import { AuthPayload } from "../auth/auth.interface";
 import { eventRepository } from "../event/event.repository";
 import { BookingTicketPayload, IBooking, IUserBooking } from "./booking.interface";
 import { bookingRepository } from "./booking.repository";
 
-const bookTicket = async(payload: BookingTicketPayload, user:AuthPayload): Promise<IBooking> =>{
+const bookTickets = async(payload: BookingTicketPayload, user:AuthPayload): Promise<IBooking> =>{
     const {event_id, tickets_booked}= payload;
     const event =await eventRepository.findEventById(event_id);
     if(!event){
@@ -22,7 +22,7 @@ const bookTicket = async(payload: BookingTicketPayload, user:AuthPayload): Promi
     }
     const booking = await bookingRepository.createBooking({
         event_id,
-        attendee_id:Number(user.id),
+        attendee_id:user.id,
         tickets_booked,
 
     })
@@ -32,11 +32,11 @@ const bookTicket = async(payload: BookingTicketPayload, user:AuthPayload): Promi
     return booking;
 }
  const getUserBookings = async( user:AuthPayload): Promise<IUserBooking[]> =>{
-    return bookingRepository.BookByAttId(Number(user.id));
+    return bookingRepository.findBookingsByAttendeeId(Number(user.id));
  };
  const cancelBooking = async(id:number, user:AuthPayload): Promise<IBooking> =>{
     // const {event_id, tickets_booked}= payload;
-    const booking =await bookingRepository.findBookByID(id);
+    const booking =await bookingRepository.findBookingById(id);
     if(!booking){
         throw new AppError(404,"booking not found")
     }
@@ -65,7 +65,7 @@ const bookTicket = async(payload: BookingTicketPayload, user:AuthPayload): Promi
 }
 
 export const bookingService ={
-bookTicket,
+bookTickets,
 getUserBookings,
 cancelBooking
 }

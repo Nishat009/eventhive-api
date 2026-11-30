@@ -1,15 +1,13 @@
 import { pool } from "../../config/db";
-import { validateRequest } from "../../middleware/validate.middleware";
 import { CreateEventPayload, EVENT_COLUMNS, IEvent, IEventWithOrganizer, UpdateEventPayload } from "./event.interface";
-// import { updateEvent } from './event.validation';
 
-const createEvent = async(payload: CreateEventPayload & {organizer_id: string},): Promise<IEvent> => {
+const createEvent = async(payload: CreateEventPayload & {organizer_id: number},): Promise<IEvent> => {
     const { title, description, category, date, location, total_seats, price, organizer_id } = payload;
     const result = await pool.query<IEvent>(`INSERT INTO events (title, description, category, date, location, total_seats, available_seats, price, organizer_id) VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8) RETURNING *`, [title, description, category, date, location, total_seats, total_seats, price, organizer_id]);
     return result.rows[0];
 };
 
-const findEvent =async (search:string): Promise<IEvent[]> => {
+const findAllEvents =async (search:string): Promise<IEvent[]> => {
     if(search){
         const result = await pool.query<IEvent>(`SELECT ${EVENT_COLUMNS} FROM events WHERE title ILIKE $1 OR description ILIKE $1 ORDER BY created_at DESC`, [`%${search}%`]);
         return result.rows;
@@ -23,13 +21,13 @@ const findEventById = async (id: number): Promise<IEvent | null> => {
     return result.rows[0] || null;
 }
 
-const findEventByOrganizerId = async (id: number): Promise<IEventWithOrganizer> => {
+const findEventWithOrganizerById = async (id: number): Promise<IEventWithOrganizer | null> => {
     const result = await pool.query<IEventWithOrganizer>(`SELECT e.id, e.title, e.description, e.category, e.date, e.location, e.total_seats, e.available_seats, e.price, e.organizer_id, json_build_object('id', u.id, 'name', u.name, 'email', u.email) AS organizer, e.created_at, e.updated_at FROM events e JOIN users u ON u.id = e.organizer_id WHERE e.id = $1`, [id]);
     return result.rows[0] || null;
 }
 
-const getConfirmedTicket =async (event_id: number): Promise<number> => {
-    const result = await pool.query<{sold: number}>(`SELECT COALESCE(SUM(ticket_booked), 0):: int AS sold FROM bookings WHERE event_id = $1 AND status = 'confirmed'`, [event_id]);
+const getConfirmedTicketsSold =async (event_id: number): Promise<number> => {
+    const result = await pool.query<{sold: number}>(`SELECT COALESCE(SUM(tickets_booked), 0):: int AS sold FROM bookings WHERE event_id = $1 AND status = 'confirmed'`, [event_id]);
     return result.rows[0].sold;
 }
 
@@ -46,7 +44,7 @@ const ALLOWED_FIELDS =[
 const updateEvent =async (
     id:number,
     field: UpdateEventPayload,
-    available_seat ?: number,
+    available_seats ?: number,
 
 ): Promise<IEvent> => {
     const setParts: string[]=[];
@@ -59,11 +57,11 @@ for(const column of ALLOWED_FIELDS){
     }
 }
 
-if(available_seat !== undefined){
-    values.push(available_seat);
+if(available_seats !== undefined){
+    values.push(available_seats);
     setParts.push(`available_seats = $${values.length}`);
 }
-setParts.push("update_at = NOW()");
+setParts.push("updated_at  = NOW()");
 values.push(id);
 const result = await pool.query<IEvent>(
     `UPDATE events
@@ -75,11 +73,11 @@ const result = await pool.query<IEvent>(
   return result.rows[0]!;
 };
 
-const hasConfirmBooking = async (event_id:number): Promise<boolean>=>{
-    const result = await pool.query<{exists: boolean}>(`SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed') AS exists`,
+const hasConfirmedBookings = async (event_id:number): Promise<boolean>=>{
+    const result = await pool.query<{exists: boolean}>(`SELECT EXISTS (SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed') AS exists`,
         [event_id],
     );
-    return result.rows[0]?.exists ?? null;
+    return result.rows[0]?.exists ?? false;
 };
 
 const deleteEvent  = async (id:number): Promise<void>=>{
@@ -88,11 +86,11 @@ const deleteEvent  = async (id:number): Promise<void>=>{
 
 export const eventRepository = {
     createEvent,
-    findEvent,
+    findAllEvents,
     findEventById,
-    findEventByOrganizerId,
-    getConfirmedTicket,
+    findEventWithOrganizerById,
+    getConfirmedTicketsSold,
     updateEvent,
-    hasConfirmBooking,
+    hasConfirmedBookings,
     deleteEvent
 }

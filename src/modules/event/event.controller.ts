@@ -2,7 +2,6 @@ import { Request, Response } from "express";
 import { sendResponse } from "../../utils/sendResponse";
 import { eventService } from "./event.service";
 
-// import { createEvent } from './event.validation';
 const createEvent = async (req:Request, res: Response):Promise<void>=>{
     const data = await eventService.createEvent(req.body, req.user!.id);
     sendResponse(res, {
@@ -12,7 +11,7 @@ const createEvent = async (req:Request, res: Response):Promise<void>=>{
     })
 
 }
-const getAllEvent = async (req:Request, res: Response):Promise<void>=>{
+const getAllEvents = async (req:Request, res: Response):Promise<void>=>{
     const search = (req.query.search as string) ??"";
    const data = await eventService.getAllEvents(search);
    sendResponse (res,{
@@ -22,7 +21,7 @@ const getAllEvent = async (req:Request, res: Response):Promise<void>=>{
    })
 }
 const getEventById = async (req:Request, res: Response):Promise<void>=>{
-    const data = await eventService.getEventByID(Number (req.params.id));
+    const data = await eventService.getEventById(Number (req.params.id));
    sendResponse (res,{
      statusCode:200,
         message: "Event retrived successfully",
@@ -49,7 +48,7 @@ const deleteEvent = async (req:Request, res: Response):Promise<void>=>{
 
 export const eventController ={
     createEvent,
-    getAllEvent,
+    getAllEvents,
     getEventById,
     updateEvent,
     deleteEvent

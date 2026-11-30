@@ -1,15 +1,15 @@
-export type errorType = {field: string, message: string};
+export type ErrorDetail = {field: string, message: string};
 
 export class AppError extends Error {
      statusCode: number;
-     error?: errorType[];
+     errors?: ErrorDetail[];
 
-    constructor( statusCode: number,message: string, error: errorType[] = []) {
+    constructor( statusCode: number,message: string, errors: ErrorDetail[] = []) {
         super(message);
         this.name = "AppError";
         this.statusCode = statusCode;
-        if (error) {
-            this.error = error;
+        if (errors) {
+            this.errors = errors;
         }
     }
 }

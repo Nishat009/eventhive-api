@@ -1,13 +1,12 @@
-// import { createEvent } from './event.validation';
 
-import { AppError } from "../../utils/appError";
+import { AppError } from "../../utils/AppError";
 import { AuthPayload } from "../auth/auth.interface";
 import { CreateEventPayload, IEvent, IEventWithOrganizer, UpdateEventPayload } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
 const createEvent = async(
     payload: CreateEventPayload,
-    organizer_id: string,
+    organizer_id: number,
 ): Promise<IEvent> =>{
     return eventRepository.createEvent({...payload, organizer_id})
 
@@ -15,11 +14,11 @@ const createEvent = async(
 
 const getAllEvents = async (search: string): Promise<IEvent[]> =>{
     const finalSearch = search.trim()
-    return eventRepository.findEvent(finalSearch)
+    return eventRepository.findAllEvents(finalSearch)
 
 }
-const getEventByID = async (id: number): Promise<IEventWithOrganizer> =>{
-    const event  = await eventRepository.findEventByOrganizerId(id)
+const getEventById = async (id: number): Promise<IEventWithOrganizer> =>{
+    const event  = await eventRepository.findEventWithOrganizerById(id)
     if(!event){
         throw new AppError(404, "Event not found");
     }
@@ -38,16 +37,16 @@ const updateEvent = async(
      if(event.organizer_id !== user.id){
         throw new AppError(403, "You are not the owner");
     }
-    let available_seat:number|undefined;
+    let available_seats:number|undefined;
      if(payload.total_seats !== undefined){
-       const soldTicket  = await eventRepository.getConfirmedTicket(id);
-       const new_seat = payload.total_seats;
-       available_seat = new_seat - soldTicket;
-       if(available_seat < 0){
+       const sold  = await eventRepository.getConfirmedTicketsSold(id);
+       const new_total_seats = payload.total_seats;
+       available_seats = new_total_seats - sold;
+       if(available_seats < 0){
          throw new AppError(400, "total seat can't be 0");
        }
     }
-    return eventRepository.updateEvent(id, payload, available_seat)
+    return eventRepository.updateEvent(id, payload, available_seats)
 }
 
 const deleteEvent = async(
@@ -61,7 +60,7 @@ const deleteEvent = async(
      if(event.organizer_id !== user.id){
         throw new AppError(403, "You are not the owner");
     }
-   const hasBooking  = await eventRepository.hasConfirmBooking(id)
+   const hasBooking  = await eventRepository.hasConfirmedBookings(id)
    if(hasBooking){
     throw new AppError(400, "Can't delete event if it has booking event");
    }
@@ -71,7 +70,7 @@ const deleteEvent = async(
 export const eventService = {
     createEvent,
     getAllEvents,
-    getEventByID,
+    getEventById,
     updateEvent,
     deleteEvent
 

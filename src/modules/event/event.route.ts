@@ -1,16 +1,16 @@
 import { Router } from "express";
 import { authenticate, authorize } from "../../middleware/auth.middleware";
 import { validateRequest } from "../../middleware/validate.middleware";
-import { createEvent, eventId, searchEvent, updateEvent } from "./event.validation";
+import { createEventSchema, eventIdParamSchema, searchEventQuerySchema, updateEventSchema } from "./event.validation";
 import { eventController } from "./event.controller";
 
 export const eventRoutes = Router()
 
-eventRoutes.post("/", authenticate, authorize("organizer"),validateRequest({body: createEvent}), eventController.createEvent)
-eventRoutes.get("/", validateRequest({query: searchEvent}), eventController.getAllEvent)
-eventRoutes.get("/:id",validateRequest({params: eventId}), eventController.getEventById)
-eventRoutes.patch("/", authenticate, authorize("organizer"),validateRequest({params: eventId,body: updateEvent}), eventController.updateEvent)
-eventRoutes.delete("/:id", authenticate, validateRequest({params: eventId}), eventController.deleteEvent)
+eventRoutes.post("/", authenticate, authorize("organizer"),validateRequest({body: createEventSchema}), eventController.createEvent)
+eventRoutes.get("/", validateRequest({query: searchEventQuerySchema}), eventController.getAllEvents)
+eventRoutes.get("/:id",validateRequest({params: eventIdParamSchema}), eventController.getEventById)
+eventRoutes.patch("/:id", authenticate, authorize("organizer"), validateRequest({ params: eventIdParamSchema, body: updateEventSchema }), eventController.updateEvent)
+eventRoutes.delete("/:id", authenticate, validateRequest({params: eventIdParamSchema}), eventController.deleteEvent)
 
 
 

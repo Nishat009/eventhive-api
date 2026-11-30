@@ -52,7 +52,7 @@ type UserBookingRow ={
     created_at:Date;
 }
 
-const BookByAttId = async (attendee_id:number): Promise<IUserBooking[]> =>{
+const findBookingsByAttendeeId = async (attendee_id:number): Promise<IUserBooking[]> =>{
     const result =await pool.query<UserBookingRow>(
         `SELECT b.id, e.id AS event_id , e.title AS event_title, e.date AS event_date, 
         e.location AS event_location, b.tickets_booked, b.total_price, b.status, b.created_at FROM bookings b JOIN events e ON e.id = b.event_id
@@ -75,7 +75,7 @@ const BookByAttId = async (attendee_id:number): Promise<IUserBooking[]> =>{
     }))
 };
 
-const findBookByID = async (id:number): Promise<IBooking | null> =>{
+const findBookingById = async (id:number): Promise<IBooking | null> =>{
      const result =await pool.query<IBooking>(
         `SELECT ${BOOKING_COLUMNS} FROM bookings WHERE id = $1`,[id],
      );
@@ -112,7 +112,7 @@ finally{
 
 export const bookingRepository ={
     createBooking,
-    findBookByID,
-    BookByAttId,
+    findBookingById,
+    findBookingsByAttendeeId,
     cancelBooking,
 }

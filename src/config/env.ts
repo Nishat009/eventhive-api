@@ -10,7 +10,7 @@ const required = (key:string): string => {
 
 export const env = {
     PORT: Number(process.env.PORT) || 8000,
-    DB_URI: required('DB_URI'),
+    DATABASE_URL : required('DATABASE_URL'),
     JWT_SECRET: required('JWT_SECRET'),
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1h'
  

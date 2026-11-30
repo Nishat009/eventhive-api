@@ -1,12 +1,12 @@
 export type UserRole = "attendee" | "organizer";
 
 export interface AuthPayload {
-    id: string;
+    id: number;
     role: UserRole;
 }
 
 export interface IUser{
-    id: string;
+    id: number;
     name: string;
     email: string;
     password: string;
@@ -32,7 +32,7 @@ export interface LoginPayload {
 export interface LoginResult {
     token: string;
     user:{
-        id: string;
+        id: number;
         name: string;
         email: string;
         role: UserRole;

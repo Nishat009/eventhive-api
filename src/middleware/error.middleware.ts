@@ -1,10 +1,10 @@
 import { ErrorRequestHandler, Request, Response } from "express";
-import {AppError, type errorType } from "../utils/appError";
+import {AppError, type ErrorDetail } from "../utils/AppError";
 import { ZodError } from "zod";
 type ErrorBody = {
    success : false;
     message : string;
-    error?: errorType[];
+    errors?: ErrorDetail[];
 };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -23,46 +23,49 @@ export const globalErrorHandler: ErrorRequestHandler = (err, _req, res, _next): 
         const body: ErrorBody = { 
             success: false, 
             message: err.message };
-            if (err.error) {
-                body.error = err.error;
+            if (err.errors && err.errors.length>0) {
+                body.errors = err.errors;
             }
         res.status(err.statusCode).json(body);
         return;
     }
 
+
     if(err instanceof ZodError) {
-        const body: ErrorBody = { 
+        res.status(400).json({
             success: false, 
             message: "Validation Error" ,
-            error: err.issues.map((issue) => ({
+            errors: err.issues.map((issue) => ({
                 field: issue.path.join('.'),
                 message: issue.message 
                 })),
-        };
+        })
+       return; 
        
     }
-    if(isObject(err)){
-        if(err.type === 'entity.parse.failed'){
+    if(isObject(err) && err.type === "entity.parse.failed"){
+        // if(err.type === 'entity.parse.failed'){
             res.status(400).json({
                 success: false,
                 message: "Invalid JSON payload",
             });
     }
+    // console.error(err)
 
-    switch (err.code){
-    case "23505":
-        res.status(409).json({ success: false, message: "Email already registered" });
-        return;
-      case "23514":
-      case "22P02":
-      case "22003":
-        res.status(400).json({ success: false, message: "Validation Error" });
-        return;
-      case "23503":
-        res.status(404).json({ success: false, message: "Event not found" });
-        return;    
-    }
-}
+    // switch (err.code){
+    // case "23505":
+    //     res.status(409).json({ success: false, message: "Email already registered" });
+    //     return;
+    //   case "23514":
+    //   case "22P02":
+    //   case "22003":
+    //     res.status(400).json({ success: false, message: "Validation Error" });
+    //     return;
+    //   case "23503":
+    //     res.status(404).json({ success: false, message: "Event not found" });
+    //     return;    
+    // }
+// }
 
 console.error(err);
 res.status(500).json({ success: false, message: "Internal Server Error" });

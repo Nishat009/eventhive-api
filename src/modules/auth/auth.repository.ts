@@ -23,7 +23,7 @@ const { name, email, password, role } = payload;
   return result.rows[0];
 };
 export const authRepository = {
-    findByEmail: findUserByEmail,
-    create: createUser,
+    findUserByEmail,
+    createUser,
   
 };

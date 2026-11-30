@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const createEvent = z.object({
+export const createEventSchema = z.object({
     title: z.string().max(200,  "Title is required"),
     description: z.string().max(500, "Description is required"),
     category: z.string().max(100, "Category is required"),
@@ -10,7 +10,7 @@ export const createEvent = z.object({
     price: z.number().min(0, "Price must be a positive number")
 });
 
-export const updateEvent = z.object({
+export const updateEventSchema = z.object({
     title: z.string().max(200,  "Title is required").optional(),
     description: z.string().max(500, "Description is required").optional(),
     category: z.string().max(100, "Category is required").optional(),
@@ -20,10 +20,10 @@ export const updateEvent = z.object({
     price: z.number().min(0, "Price must be a positive number").optional()
 });
 
-export const eventId = z.object({
+export const eventIdParamSchema = z.object({
     id: z.coerce.number().int("Must be an integer").positive("Must be a positive number"),
 });
 
-export const searchEvent = z.object({
+export const searchEventQuerySchema = z.object({
     search: z.string().optional()
 });

@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { ZodType } from "zod";
-import { AppError, errorType } from "../utils/appError";
+import { AppError, ErrorDetail } from "../utils/AppError";
 
 type RequestSchemas = {
   body?: ZodType;
@@ -10,7 +10,7 @@ type RequestSchemas = {
 
 export const validateRequest = (schema: RequestSchemas): RequestHandler => {
     return (req, _res, next) => {
-        const errors: errorType[] = [];
+        const errors: ErrorDetail[] = [];
         if(schema.params) {
             const result = schema.params.safeParse(req.params);
             if(!result.success) {
@@ -28,7 +28,7 @@ export const validateRequest = (schema: RequestSchemas): RequestHandler => {
         }
     }
     if(schema.body) {
-        const result = schema.body.safeParse(req.body);
+        const result = schema.body.safeParse(req.body ??{});
         if(result.success) {
             req.body = result.data;
         }
@@ -39,8 +39,9 @@ export const validateRequest = (schema: RequestSchemas): RequestHandler => {
         }
     }
     if(errors.length > 0) {
-        return new AppError( 400, "Validation Error", errors);
+        throw new AppError( 400, "Validation Error", errors);
     }
+    next();
         }
 
 }
