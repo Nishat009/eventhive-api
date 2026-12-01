@@ -4,7 +4,7 @@ export const createEventSchema = z.object({
     title: z.string().trim().min(1, "Title is required").max(200, "Title must be at most 200 characters"),
     description: z.string().trim().min(1, "Description is required").max(500, "Description must be at most 500 characters"),
     category: z.string().trim().min(1, "Category is required").max(100, "Category must be at most 100 characters"),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format"),
+    date: z.iso.date("Invalid date format"),
     location: z.string().trim().min(1, "Location is required").max(200, "Location must be at most 200 characters"),
     total_seats: z.number().int("Total seats must be an integer").min(1, "Total seats must be at least 1"),
     price: z.number().min(0, "Price must be a positive number")
