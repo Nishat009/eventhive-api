@@ -1,15 +1,5 @@
-# EventHive API
+✅ GitHub Repo (Public): https://github.com/Nishat009/eventhive-api
 
-Event & Ticket Booking Platform — a modular REST API built with Node.js, TypeScript (strict), Express 5, and PostgreSQL (native `pg`, raw parameterized SQL).
+✅ Live Deployment (Public): https://eventhive-api-91pl.onrender.com/
 
-> 🚧 Work in progress. Full documentation will be added as development continues.
-
-## Setup
-
-```bash
-npm install
-cp .env.example .env   # then fill in the values
-npm run dev
-```
-# eventhive-api
-# eventhive-api
+✅ Interview Video (Public): https://drive.google.com/file/d/1EMjep4EHCCiTztRLVvY3biIeFPWoFG4S/view?usp=sharing
